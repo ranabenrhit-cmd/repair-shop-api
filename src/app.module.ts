@@ -7,6 +7,7 @@ import { UsersModule } from './users/users.module';
 import { PartsModule } from './parts/parts.module';
 import { DevicesModule } from './devices/devices.module';
 import { InterventionsModule } from './interventions/interventions.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -24,7 +25,7 @@ import { InterventionsModule } from './interventions/interventions.module';
         autoLoadEntities: true,
         synchronize: true,
       }),
-    }), UsersModule, PartsModule, DevicesModule, InterventionsModule,
+    }), UsersModule, PartsModule, DevicesModule, InterventionsModule, AuthModule,
 
   ],
   controllers: [AppController],
