@@ -1,5 +1,6 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column , OneToMany } from 'typeorm';
 import { Role } from '../enums/role.enum';
+import { Intervention } from '../../interventions/entities/intervention.entity';
 
 @Entity('users')
 export class User {
@@ -17,4 +18,7 @@ export class User {
 
   @Column({ type: 'enum', enum: Role, default: Role.TECH })
   role: Role;
+
+   @OneToMany(() => Intervention, (intervention) => intervention.technician)
+  interventions: Intervention[];
 }
