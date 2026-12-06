@@ -1,8 +1,10 @@
-import {ConflictException,Injectable, NotFoundException } from '@nestjs/common';
+import {ConflictException,Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Device } from './entities/device.entity';
 import { CreateDeviceDto } from './dto/create-device.dto';
+import { DeviceStatus } from './enums/device-status.enum';
+import { MarkReadyDto } from './dto/mark-ready.dto';
 
 
 @Injectable()
@@ -16,6 +18,18 @@ export class DevicesService {
             throw new ConflictException(`Un appareil avec le numéro ${dto.serialNumber} existe déjà`);
         }
         const device = this.deviceRepo.create(dto);
+        return this.deviceRepo.save(device);
+    }
+
+    async markReady(id: number, dto: MarkReadyDto) {
+        const device = await this.findOne(id);
+        if (device.status !== DeviceStatus.REPAIRING) {
+        throw new BadRequestException(`Impossible : l'appareil est en statut ${device.status} (il doit être en REPAIRING)`,
+        );
+    
+        }
+        device.status = DeviceStatus.READY;
+        device.grade = dto.grade;
         return this.deviceRepo.save(device);
     }
 
@@ -34,4 +48,5 @@ export class DevicesService {
         await this.deviceRepo.remove(device);
         return { message: `Appareil ${id} supprimé` };
     }
+
 }
