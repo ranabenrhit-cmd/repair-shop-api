@@ -1,124 +1,79 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Repair Shop API — DS2 Mini-Projet (NestJS + MySQL)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+**Master ISIDS — 1ère année — Développement Backend — M. Nidhal Jelassi**
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+**Binôme :**
+- Rana Ben Rhit
+- Ayoub Assila
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 1. Présentation
 
-## Project setup
+Backend d'une société de réparation et de reconditionnement d'appareils électroniques.
+L'API permet de gérer les comptes utilisateurs, le stock de pièces détachées, les appareils
+entrants et les fiches d'intervention (réparations), avec authentification JWT et contrôle
+d'accès par rôle.
 
-```bash
-$ npm install
-```
+## 2. Stack technique
 
-## Compile and run the project
+| Couche | Technologie |
+|---|---|
+| Framework | NestJS + TypeScript |
+| Base de données | MySQL (EasyPHP) + TypeORM |
+| Authentification | JWT (`@nestjs/jwt`, `passport-jwt`) |
+| Mots de passe | Hachage bcrypt |
+| Autorisation | Guards (`JwtAuthGuard`, `RolesGuard`) + décorateur `@Roles()` |
+| Validation | DTOs (`class-validator`, `class-transformer`) |
+| Tests manuels | Bruno |
 
-```bash
-# development
-$ npm run start
+## 3. Rôles
 
-# watch mode
-$ npm run start:dev
+| Rôle | Description |
+|---|---|
+| `SUPERADMIN` | Premier compte créé. Gère les admins (création, liste, modification, suppression). Possède aussi tous les droits d'un admin. |
+| `ADMIN` | Manager : gère le stock de pièces, supprime les fiches appareils, crée les comptes techniciens. |
+| `TECH` | Technicien : enregistre les appareils, crée les interventions et termine les réparations. |
 
-# production mode
-$ npm run start:prod
-```
+## 4. Endpoints
 
-## Run tests
+| Méthode | Route | Accès | Description |
+|---|---|---|---|
+| POST | `/auth/register` | Public si base vide, sinon ADMIN / SUPERADMIN | Créer un compte |
+| POST | `/auth/login` | Public | Connexion, renvoie un `access_token` |
+| GET | `/users/profile` | ADMIN, SUPERADMIN | Infos de l'utilisateur connecté |
+| GET | `/users/admins` | SUPERADMIN | Liste des admins |
+| PATCH | `/users/:id` | SUPERADMIN | Modifier un admin |
+| DELETE | `/users/:id` | SUPERADMIN | Supprimer un admin |
+| GET | `/parts` | Tout utilisateur connecté | Consulter le stock |
+| POST | `/parts` | ADMIN, SUPERADMIN | Créer une pièce |
+| PATCH | `/parts/:id` | ADMIN, SUPERADMIN | Modifier le stock ou le prix |
+| DELETE | `/parts/:id` | ADMIN, SUPERADMIN | Supprimer une pièce |
+| POST | `/devices` | Tout utilisateur connecté | Enregistrer un appareil entrant |
+| GET | `/devices` | Tout utilisateur connecté | Lister les appareils |
+| GET | `/devices/:id` | Tout utilisateur connecté | Détail d'un appareil *(ajout)* |
+| PATCH | `/devices/:id/ready` | TECH | Terminer la réparation (REPAIRING → READY) et attribuer le grade *(ajout)* |
+| DELETE | `/devices/:id` | ADMIN, SUPERADMIN | Supprimer une fiche appareil |
+| POST | `/interventions` | TECH uniquement | Créer une intervention (transaction) |
+| GET | `/interventions` | Tout utilisateur connecté | Lister les interventions *(ajout)* |
+| GET | `/interventions/:id` | Tout utilisateur connecté | Détail d'une intervention *(ajout)* |
 
-```bash
-# unit tests
-$ npm run test
+Les routes protégées attendent l'en-tête : `Authorization: Bearer <access_token>`.
 
-# e2e tests
-$ npm run test:e2e
+## 5. Scénario de test (User Story adaptée)
 
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project:
-
-```bash
-$ npm install @nestjs/observe
-```
-
-Then follow the [setup guide](https://docs.nestjs.com/observability/overview) - it takes a single import and an app key.
-
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+| # | Action | Résultat attendu |
+|---|---|---|
+| 1 | Register sans token (base vide) | Compte `SUPERADMIN` |
+| 2 | Login superadmin, puis register d'un admin (`"role": "ADMIN"`) avec son token | Compte `ADMIN` |
+| 3 | Login admin, puis register d'un technicien avec le token admin | Compte `TECH` |
+| 4 | Login technicien → token | `access_token` |
+| 5 | Technicien : `POST /parts` « Écran OLED » | **403 Forbidden** |
+| 6 | Admin : `POST /parts` « Écran OLED », stock 10 | Pièce créée |
+| 7 | Technicien : `POST /devices` (iPhone cassé) | Appareil `PENDING` |
+| 8 | Technicien : `POST /interventions` avec 1 « Écran OLED » | Intervention signée par le technicien (son id) |
+| 9 | `GET /devices/:id` | iPhone en `REPAIRING` |
+| 10 | Admin : `GET /parts` | Il reste **9** Écrans OLED |
+| 11 | Technicien : intervention avec une quantité supérieure au stock | **400**, le stock reste à 9 (rollback) |
+| 12 | Admin : `POST /interventions` | **403** (un manager ne crée pas d'intervention) |
+| 13 | Technicien : `PATCH /devices/:id/ready` avec `{ "grade": "A" }` | iPhone en `READY`, grade `A` |
